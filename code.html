@@ -1,0 +1,196 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOVE LAB｜戀愛默契研究所</title>
+<style>
+:root{--pink:#f4a9bd;--deep:#9c6078;--cream:#fffaf4;--lav:#e9e1f5;--ink:#594b55;--mint:#dcefe5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% 12%,#ffe5ec 0,transparent 28%),radial-gradient(circle at 90% 85%,#e8e1f6 0,transparent 30%),var(--cream);font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);display:flex;justify-content:center;padding:22px}
+.app{width:min(760px,100%);margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;color:var(--deep);font-size:13px;letter-spacing:2px}
+.logo{font-weight:900}
+.pill{background:#fff;border:1px solid #f0dce3;border-radius:99px;padding:7px 12px}
+.panel{background:#ffffffdf;border:1px solid #f2e5e9;border-radius:28px;padding:clamp(22px,5vw,42px);box-shadow:0 18px 55px #8f64731a}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.15;margin:10px 0;color:#89566c}
+h2{font-size:25px;margin:8px 0 14px;color:#89566c}
+p{line-height:1.8}
+.eyebrow{font-size:12px;letter-spacing:3px;color:#b17b91;font-weight:800}
+.hero{text-align:center;padding:12px 0 18px}
+.heart{font-size:54px;display:block;filter:drop-shadow(0 5px 6px #e9a9bf55)}
+.sub{max-width:500px;margin:12px auto 24px;color:#806f78}
+label{display:block;font-size:13px;font-weight:800;margin:15px 0 7px;color:#806574}
+input{width:100%;padding:14px 15px;border:1px solid #ead8df;border-radius:14px;background:#fffafc;font:inherit;color:var(--ink);outline:none}
+input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #f4a9bd33}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 22px}
+.mode{border:1px solid #eadde4;border-radius:16px;padding:13px 9px;background:#fff;text-align:center;cursor:pointer;color:var(--ink);font:inherit}
+.mode.active{border:2px solid var(--pink);background:#fff0f4}
+.mode b{display:block;font-size:14px;margin-bottom:4px}
+.mode small{font-size:11px;color:#927e88}
+button{border:0;border-radius:15px;padding:14px 20px;font:inherit;font-weight:800;cursor:pointer;transition:.15s}
+button:active{transform:scale(.98)}
+.primary{background:linear-gradient(135deg,#f4a9bd,#e68eaa);color:white;width:100%;box-shadow:0 8px 18px #e89bb733}
+.secondary{background:#f5edf1;color:#896779}
+.options{display:flex;gap:10px;flex-wrap:wrap}
+.options button{flex:1;min-width:42%;background:#fff;border:1px solid #eadde4;color:var(--ink);text-align:left;padding:16px}
+.options button:hover{border-color:var(--pink);background:#fff5f7}
+.progress{height:7px;background:#f4e9ed;border-radius:99px;overflow:hidden;margin:15px 0 24px}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#f4a9bd,#c6b5e6);width:0;transition:.3s}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:#a18491}
+.question{font-size:clamp(22px,4vw,30px);font-weight:900;line-height:1.5;margin:18px 0 24px;color:#765468}
+.notice{background:#fff3f6;border-radius:14px;padding:12px 14px;font-size:13px;color:#956d7e;margin:15px 0}
+.center{text-align:center}
+.big{font-size:42px}
+.resultgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.stat{background:#fff5f7;border-radius:18px;padding:16px;text-align:center}
+.stat strong{font-size:27px;color:#a65f7b;display:block}
+.stat small{color:#927e88}
+.history{margin-top:22px}
+.item{padding:13px 0;border-bottom:1px solid #f1e6eb}
+.item:last-child{border:0}
+.item strong{display:block;margin-bottom:5px}
+.match{color:#4f9878;font-weight:900}.miss{color:#b7798b;font-weight:900}
+.footer{text-align:center;color:#b39da7;font-size:11px;margin:16px}
+.hidden{display:none!important}
+@media(max-width:520px){.names{grid-template-columns:1fr}.modes{grid-template-columns:1fr}.panel{border-radius:22px}.options{display:grid}.options button{width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><span class="logo">♡ LOVE LAB</span><span class="pill">COUPLE MINI GAME</span></div>
+  <main class="panel" id="setup">
+    <div class="hero"><span class="heart">💗</span><div class="eyebrow">WELCOME TO YOUR LOVE LAB</div><h1>戀愛默契研究所</h1><p class="sub">兩個人的答案，會不會剛好撞在一起？<br>輪流作答，看看你們的默契指數吧！</p></div>
+    <div class="names">
+      <div><label for="p1">玩家一</label><input id="p1" maxlength="12" placeholder="例如：小可愛"></div>
+      <div><label for="p2">玩家二</label><input id="p2" maxlength="12" placeholder="例如：另一半"></div>
+    </div>
+    <label>選擇今天的研究主題</label>
+    <div class="modes">
+      <button class="mode active" data-mode="mix"><b>🎲 綜合默契</b><small>生活、戀愛、腦洞</small></button>
+      <button class="mode" data-mode="love"><b>💞 戀愛專區</b><small>關於我們的日常</small></button>
+      <button class="mode" data-mode="fun"><b>🪄 腦洞大開</b><small>奇怪但好玩的假設</small></button>
+    </div>
+    <button class="primary" id="start">開始測試默契 →</button>
+  </main>
+
+  <main class="panel hidden" id="game">
+    <div class="meta"><span id="turnLabel">玩家一作答</span><span id="qCount">01 / 08</span></div>
+    <div class="progress"><span id="bar"></span></div>
+    <div class="eyebrow">QUESTION <span id="qNum">01</span></div>
+    <div class="question" id="question"></div>
+    <div class="notice" id="turnNotice">請選擇你的答案，另一位玩家先不要偷看 👀</div>
+    <div class="options" id="answers"></div>
+  </main>
+
+  <main class="panel hidden center" id="pass">
+    <div class="big">🙈</div><div class="eyebrow">PASS THE PHONE</div><h2 id="passTitle">換人作答！</h2>
+    <p id="passText">請把手機交給另一位玩家。</p>
+    <div class="notice">先不要偷看上一位的答案，公平才好玩！</div>
+    <button class="primary" id="nextPlayer">我準備好了 →</button>
+  </main>
+
+  <main class="panel hidden" id="reveal">
+    <div class="center"><div class="eyebrow">ANSWER REVEAL</div><h2>公布研究結果！</h2><div class="big" id="revealEmoji">💗</div><h2 id="revealTitle">默契同步！</h2><p id="revealDesc"></p></div>
+    <div class="resultgrid">
+      <div class="stat"><strong id="ansOne">—</strong><small id="nameOne">玩家一</small></div>
+      <div class="stat"><strong id="ansTwo">—</strong><small id="nameTwo">玩家二</small></div>
+    </div>
+    <button class="primary" id="continue">繼續下一題 →</button>
+  </main>
+
+  <main class="panel hidden" id="result">
+    <div class="hero"><span class="heart">🏆</span><div class="eyebrow">LOVE LAB REPORT</div><h1>默契研究報告</h1><p class="sub" id="reportIntro"></p></div>
+    <div class="resultgrid">
+      <div class="stat"><strong id="score">0 / 8</strong><small>默契答對題數</small></div>
+      <div class="stat"><strong id="percent">0%</strong><small>同步率</small></div>
+    </div>
+    <div class="center"><h2 id="rank">天生一對研究員</h2><p id="rankText"></p></div>
+    <div class="history"><h2>📋 答題紀錄</h2><div id="historyList"></div></div>
+    <div class="options" style="margin-top:24px"><button class="secondary" id="again">再測一次 ↻</button><button class="primary" id="home">回到首頁</button></div>
+  </main>
+  <div class="footer">A LITTLE GAME FOR TWO ♡ made with love</div>
+</div>
+<script>
+const bank = {
+mix:[
+["如果週末突然多出一天假，你們最可能想做什麼？",["在家耍廢追劇","出門吃美食","安排小旅行","睡到自然醒"]],
+["肚子餓的時候，最優先考慮的是？",["肉類","炸物","麵食","甜點"]],
+["如果可以瞬間移動，最想去哪裡？",["日本","海邊","遊樂園","對方身邊"]],
+["兩個人出門，誰比較容易迷路？",["玩家一","玩家二","兩個都會","都不會"]],
+["如果突然中了一萬元，最可能怎麼用？",["存起來","吃好料","買想要的東西","一起出去玩"]],
+["約會最重要的是？",["吃得好","玩得開心","拍很多照片","跟誰一起"]],
+["如果今天只能選一種飲料？",["奶茶","咖啡","果汁","氣泡飲"]],
+["兩個人最常出現的狀態？",["一直聊天","一起耍廢","互相吐槽","各做各的但待在一起"]],
+["如果養一隻寵物，會選？",["狗狗","貓咪","兔子","都想養"]],
+["誰比較常說「等一下」？",["玩家一","玩家二","兩個都會","沒有人"]]
+],
+love:[
+["第一次見面時，誰比較害羞？",["玩家一","玩家二","兩個都害羞","都不害羞"]],
+["你們最適合的約會行程是？",["吃飯逛街","看電影","在家一起耍廢","來場小旅行"]],
+["如果對方心情不好，最需要的是？",["抱抱安慰","聽他說話","帶他吃好吃的","給他一點空間"]],
+["你們之間誰比較常主動說想念？",["玩家一","玩家二","差不多","都不太說但心裡有"]],
+["最能代表你們的東西是？",["一首歌","一間店","一個地方","一個只有彼此懂的梗"]],
+["如果能重來一次，最想再經歷？",["第一次約會","告白那天","第一次旅行","每一次見面都想重來"]],
+["吵架後最希望對方怎麼做？",["先抱抱","好好溝通","給點時間冷靜","買吃的和好"]],
+["最喜歡對方哪種小舉動？",["主動關心","記得小事","牽手抱抱","陪在身邊"]],
+["如果今天能多相處一小時，想做什麼？",["聊天","抱抱","一起吃飯","什麼都不做也可以"]],
+["你們的感情最像哪種天氣？",["晴天","午後小雨","冬天暖陽","夏日微風"]]
+],
+fun:[
+["如果另一半變成一隻動物，最像？",["貓咪","狗狗","水豚","企鵝"]],
+["如果被困在無人島，誰比較能活下來？",["玩家一","玩家二","一起合作可以","大概都不行"]],
+["如果世界末日只剩一種食物，選？",["滷肉飯","火鍋","炸雞","冰淇淋"]],
+["如果對方有超能力，最可能是哪種？",["讀心術","瞬間移動","隱形","讓食物變出來"]],
+["如果兩個人組隊參加比賽，最可能贏？",["電玩比賽","吃東西比賽","猜謎比賽","睡覺比賽"]],
+["如果突然交換身體一天，第一件事會？",["照鏡子","翻對方手機桌布","模仿對方說話","先去吃東西"]],
+["如果一起開店，會開什麼？",["甜點店","飲料店","遊戲店","什麼都賣的雜貨店"]],
+["如果對方是一種食物，會是？",["布丁","薯條","火鍋","冰淇淋"]],
+["如果只能用一個表情符號聊天？",["🥺","😂","❤️","🙄"]],
+["如果要幫你們的組合取隊名？",["默契爆棚隊","吃貨聯盟","耍廢雙人組","吵吵鬧鬧組"]]
+]};
+let mode="mix",players=["玩家一","玩家二"],questions=[],index=0,turn=0,answers=[null,null],records=[];
+const $=id=>document.getElementById(id);
+const screens=["setup","game","pass","reveal","result"];
+function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
+document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("active",x===b));}));
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+$("start").onclick=()=>{
+ players=[$("p1").value.trim()||"玩家一",$("p2").value.trim()||"玩家二"];
+ const pool=mode==="mix"?[...bank.mix,...bank.love.slice(0,3),...bank.fun.slice(0,3)]:bank[mode];
+ questions=shuffle(pool).slice(0,8);index=0;turn=0;records=[];answers=[null,null];renderQuestion();show("game");
+};
+function renderQuestion(){
+ const q=questions[index];$("question").textContent=q[0];$("qNum").textContent=String(index+1).padStart(2,"0");$("qCount").textContent=`${String(index+1).padStart(2,"0")} / 08`;$("bar").style.width=`${index/8*100}%`;
+ $("turnLabel").textContent=`${players[turn]} 作答中`;
+ $("turnNotice").textContent=`現在是 ${players[turn]} 的回合，另一位玩家先不要偷看 👀`;
+ $("answers").innerHTML="";
+ q[1].forEach((a,i)=>{const b=document.createElement("button");b.textContent=`${String.fromCharCode(65+i)}. ${a}`;b.onclick=()=>choose(i);$("answers").appendChild(b);});
+}
+function choose(i){answers[turn]=i;if(turn===0){turn=1;$("passTitle").textContent=`換 ${players[1]} 作答！`;$("passText").textContent="請把手機交給另一位玩家，準備好再開始。";show("pass");}else reveal();}
+$("nextPlayer").onclick=()=>{renderQuestion();show("game");};
+function reveal(){
+ const q=questions[index],same=answers[0]===answers[1];records.push({q:q[0],a:q[1][answers[0]],b:q[1][answers[1]],same});
+ $("revealEmoji").textContent=same?"💞":"🫶";$("revealTitle").textContent=same?"默契同步！":"答案不同也很可愛！";
+ $("revealDesc").textContent=same?"你們這題想到一起了，研究所記錄：高度同步。":"想法不一樣也沒關係，剛好有機會更了解彼此。";
+ $("ansOne").textContent=q[1][answers[0]];$("ansTwo").textContent=q[1][answers[1]];$("nameOne").textContent=players[0];$("nameTwo").textContent=players[1];show("reveal");
+}
+$("continue").onclick=()=>{index++;if(index>=8)finish();else{turn=0;answers=[null,null];renderQuestion();show("game");}};
+function finish(){
+ const score=records.filter(r=>r.same).length,pct=Math.round(score/8*100);$("score").textContent=`${score} / 8`;$("percent").textContent=`${pct}%`;
+ let rank,desc;if(score>=7){rank="靈魂同步雙人組 ✨";desc="你們的腦袋是不是有偷偷連線？連研究所都想頒獎給你們！";}else if(score>=5){rank="高默契甜蜜搭檔 💗";desc="很多時候都能想到一起，日常相處一定很有趣！";}else if(score>=3){rank="互補型最佳拍檔 🌷";desc="你們有自己的想法，也能從彼此身上發現新驚喜。";}else{rank="持續探索中的可愛組合 🌱";desc="答案不同不是不合，而是還有好多彼此值得認識的地方！";}
+ $("rank").textContent=rank;$("rankText").textContent=desc;$("reportIntro").textContent=`${players[0]} × ${players[1]} 的專屬默契測驗已完成。`;
+ $("historyList").innerHTML="";records.forEach((r,i)=>{const d=document.createElement("div");d.className="item";const strong=document.createElement("strong");strong.textContent=`${i+1}. ${r.q}`;const line=document.createElement("div");line.textContent=`${players[0]}：${r.a}　｜　${players[1]}：${r.b}`;const status=document.createElement("div");status.className=r.same?"match":"miss";status.textContent=r.same?"♥ 答案相同":"♡ 答案不同";d.append(strong,line,status);$("historyList").appendChild(d);});
+ show("result");
+}
+$("again").onclick=()=>{questions=shuffle(mode==="mix"?[...bank.mix,...bank.love.slice(0,3),...bank.fun.slice(0,3)]:bank[mode]).slice(0,8);index=0;turn=0;answers=[null,null];records=[];renderQuestion();show("game");};
+$("home").onclick=()=>show("setup");
+</script>
+</body>
+</html>'''
+path = Path("/mnt/data/love_lab_couple_game.html")
+path.write_text(html, encoding="utf-8")
+print(f"已建立遊戲：{path.name}（{path.stat().st_size:,} bytes）")
